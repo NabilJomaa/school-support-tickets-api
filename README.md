@@ -1,7 +1,9 @@
 # School IT Support Ticketing API 🎫
 
 A lightweight, bilingual RESTful API built with **FastAPI** and **PostgreSQL** to manage IT support tickets within a school environment.
-
+<p align="center">
+<img width="1891" height="915" alt="لقطة شاشة 2026-12-02 003924" src="https://github.com/user-attachments/assets/9a49b2d7-af99-45b4-a401-52bc42fb537f" />
+</p>
 ## ✨ Features
 
 - **Full CRUD Operations:** Create, read, update, and delete support tickets seamlessly.
@@ -67,8 +69,6 @@ cp .env.example .env
 ```bash
 uvicorn app.main:app --reload
 ```
-
-## 📖 API Documentation (Local)
 
 After starting the server locally (`uvicorn app.main:app --reload`), you can test and explore the endpoints in your browser at:
 
