@@ -68,11 +68,13 @@ cp .env.example .env
 uvicorn app.main:app --reload
 ```
 
-## 📖 API Documentation
+## 📖 API Documentation (Local)
 
-Once the server is running, you can explore and test the endpoints using:
-- **Scalar UI:** `http://127.0.0`
-- **Swagger UI:** `http://127.0.0`
+After starting the server locally (`uvicorn app.main:app --reload`), you can test and explore the endpoints in your browser at:
+
+- **Scalar UI:** `/scalar` (e.g., `http://localhost:8000/scalar`)
+- **Swagger UI:** `/docs` (e.g., `http://localhost:8000/docs`)
+
 
 ### Endpoints Overview
 
