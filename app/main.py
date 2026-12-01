@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app import models
 from app.database import engine, sessionLocal
 from app.messages import TRANSLATIONS
-from app.schemas import Status, TicketCreate
+from app.schemas import Status, TicketCreate, TicketUpdateStatus
 
 app = FastAPI()
 
@@ -78,8 +78,8 @@ def create_ticket(
 @app.put("/tickets/{ticket_id}")
 def update_ticket(
     ticket_id: int,
-    ticket_status: Status,
-    db=DbSession,
+    ticket_status: TicketUpdateStatus,
+    db:DbSession,
     lang: str = Depends(get_lang),
 ):
     ticket = db.get(models.Ticket, ticket_id)
@@ -87,7 +87,7 @@ def update_ticket(
     if not ticket:
         raise HTTPException(status_code=404, detail=TRANSLATIONS[lang]["not_found"])
 
-    ticket.status = ticket_status
+    ticket.status = ticket_status.status
 
     db.commit()
     return ticket

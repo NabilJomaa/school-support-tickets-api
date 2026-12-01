@@ -7,6 +7,8 @@ class Status(StrEnum):
     PENDING = "PENDING"
     RESOLVED = "RESOLVED"
 
+class TicketUpdateStatus(BaseModel):
+    status: Status = Field(default=Status.PENDING)
 
 class TicketCreate(BaseModel):
     user_name: str = Field(max_length=13, min_length=3)
@@ -15,6 +17,4 @@ class TicketCreate(BaseModel):
     description: str = Field(max_length=75, min_length=5)
 
 
-class TicketUpdateStatus(BaseModel):
-    status: Status = Status.PENDING
 
