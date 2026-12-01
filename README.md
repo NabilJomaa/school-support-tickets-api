@@ -38,7 +38,7 @@ A lightweight, bilingual RESTful API built with **FastAPI** and **PostgreSQL** t
 ### 1. Clone the repository
 ```bash
 git clone https://github.com
-cd your-repo-name
+cd school-support-tickets-api
 ```
 
 ### 2. Create and activate a virtual environment
@@ -71,7 +71,8 @@ uvicorn app.main:app --reload
 ## 📖 API Documentation
 
 Once the server is running, you can explore and test the endpoints using:
-- **Scalar UI:** `http://127.0.0.1:8000/scalar`
+- **Scalar UI:** `http://127.0.0`
+- **Swagger UI:** `http://127.0.0`
 
 ### Endpoints Overview
 
@@ -83,3 +84,12 @@ Once the server is running, you can explore and test the endpoints using:
 | `POST` | `/tickets` | Submit a new support ticket |
 | `PUT` | `/tickets/{ticket_id}` | Update the status of an existing ticket |
 | `DELETE` | `/tickets/{ticket_id}` | Delete a ticket by ID |
+
+
+## 💡 Learning Journey
+
+This project marks my first practical step into backend development. Through building it, I practiced:
+- Designing RESTful endpoints and handling HTTP status codes.
+- Structuring a FastAPI project with modular separation (`models`, `schemas`, `database`).
+- Implementing data validation with Pydantic and `StrEnum`.
+- Connecting a Python backend to a PostgreSQL database using SQLAlchemy.
