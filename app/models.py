@@ -6,7 +6,6 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.database import Base
 from app.schemas import Status
 
-ST = Annotated[Status, str]
 
 class Ticket(Base):
     __tablename__ = "tickets"
@@ -15,8 +14,4 @@ class Ticket(Base):
     location = Column(String)
     title = Column(String)
     description = Column(String)
-    status: Mapped[Status] = mapped_column(
-        Enum(Status, name="ticket_status_enum"),
-        default=Status.PENDING,
-        nullable=False
-    )
+    status= Column(String)
