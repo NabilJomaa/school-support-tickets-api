@@ -1,32 +1,41 @@
+import asyncio  # noqa: F401
+from contextlib import asynccontextmanager
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, Header, HTTPException
 from scalar_fastapi import get_scalar_api_reference
-from sqlalchemy.orm import Session
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import models
 from app.database import engine, sessionLocal
 from app.messages import TRANSLATIONS
 from app.schemas import Status, TicketCreate, TicketUpdateStatus
 
-app = FastAPI()
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    async with engine.begin() as conn:
+        await conn.run_sync(models.Base.metadata.create_all)
+    yield
+    await engine.dispose()
 
 
-models.Base.metadata.create_all(bind=engine)
+app = FastAPI(lifespan=lifespan)
 
 
-def get_db():
-    db = sessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
+async def get_db():
+    async with sessionLocal() as db:
+        try:
+            yield db
+        finally:
+            db.close()
 
 
-DbSession = Annotated[Session, Depends(get_db)]
+DbSession = Annotated[AsyncSession, Depends(get_db)]
 
 
-def get_lang(accept_language: str = Header("en")):
+async def get_lang(accept_language: str = Header("en")):
     if accept_language and accept_language.lower().startswith("ar"):
         return "ar"
 
@@ -34,28 +43,30 @@ def get_lang(accept_language: str = Header("en")):
 
 
 @app.get("/")
-def welcome(lang: str = Depends(get_lang)):
+async def welcome(lang: str = Depends(get_lang)):
     return {"message": TRANSLATIONS[lang]["welcome"]}
 
 
 @app.get("/tickets")
-def get_all_tickets(db: DbSession):
+async def get_all_tickets(db: DbSession):
 
-    return db.query(models.Ticket).all()
+
+    result = await db.execute(select(models.Ticket))
+    return result.scalars().all()
 
 
 @app.get("/tickets/{ticket_id}")
-def get_ticket_by_id(ticket_id: int, db: DbSession, lang: str = Depends(get_lang)):
+async def get_ticket_by_id(ticket_id: int, db: DbSession, lang: str = Depends(get_lang)):
 
     # ticket = db.query(models.Ticket).filter(ticket_id == models.Ticket.id).first()
-    ticket = db.get(models.Ticket, ticket_id)
+    ticket =await db.get(models.Ticket, ticket_id)
     if not ticket:
         raise HTTPException(status_code=404, detail=TRANSLATIONS[lang]["not_found"])
     return ticket
 
 
 @app.post("/tickets")
-def create_ticket(
+async def create_ticket(
     ticket_data: TicketCreate, db: DbSession, lang: str = Depends(get_lang)
 ):
 
@@ -69,41 +80,49 @@ def create_ticket(
 
     db.add(new_ticket)
 
-    db.commit()
+    await db.commit()
 
-    db.refresh(new_ticket)
+    await db.refresh(new_ticket)
     return {"message": TRANSLATIONS[lang]["success_create"], "data": new_ticket}
 
 
 @app.put("/tickets/{ticket_id}")
-def update_ticket(
+async def update_ticket(
     ticket_id: int,
     ticket_status: TicketUpdateStatus,
     db:DbSession,
     lang: str = Depends(get_lang),
 ):
-    ticket = db.get(models.Ticket, ticket_id)
+    ticket = await db.get(models.Ticket, ticket_id)
 
     if not ticket:
         raise HTTPException(status_code=404, detail=TRANSLATIONS[lang]["not_found"])
 
     ticket.status = ticket_status.status
 
-    db.commit()
+    await db.commit()
     return ticket
 
 
 @app.delete("/tickets/{ticket_id}")
-def delet_ticket(ticket_id: int, db: DbSession, lang: str = Depends(get_lang)):
+async def delet_ticket(ticket_id: int, db: DbSession, lang: str = Depends(get_lang)):
     ticket = db.get(models.Ticket, ticket_id)
 
     if not ticket:
         raise HTTPException(status_code=404, detail=TRANSLATIONS[lang]["not_found"])
 
-    db.delete(ticket)
+    await db.delete(ticket)
 
-    db.commit()
+    await db.commit()
     return f"{TRANSLATIONS[lang]['delete']} ({TRANSLATIONS[lang]['id']}: {ticket_id})"
+
+
+
+#test async
+# @app.get("/test-async")
+# async def test_async():
+#     await asyncio.sleep(5)  # يحاكي عملية بطيئة تستغرق 5 ثوانٍ دون تجميد السيرفر
+#     return {"message": "انتهت العملية البطيئة بعد 5 ثوانٍ!"}
 
 
 @app.get("/scalar")

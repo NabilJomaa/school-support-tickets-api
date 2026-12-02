@@ -8,13 +8,13 @@ class Status(StrEnum):
     RESOLVED = "RESOLVED"
 
 class TicketUpdateStatus(BaseModel):
-    status: Status = Field(default=Status.PENDING)
+    status: Status 
 
 class TicketCreate(BaseModel):
-    user_name: str = Field(max_length=13, min_length=3)
-    location: str =  Field(max_length=13, min_length=3)
-    title: str = Field(max_length=50, min_length=5)
-    description: str = Field(max_length=75, min_length=5)
+    user_name: str = Field(min_length=3, max_length=50, examples=["Ahmad Ali"])
+    location: str = Field(min_length=3, max_length=50, examples=["Computer Lab 2"])
+    title: str = Field(min_length=5, max_length=100, examples=["Projector not working"])
+    description: str = Field(min_length=5, max_length=500, examples=["The HDMI cable is disconnected or damaged."])
 
 
 

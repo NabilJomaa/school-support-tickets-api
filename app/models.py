@@ -1,17 +1,14 @@
-from typing import Annotated
-
-from sqlalchemy import Column, Enum, Integer, String
+from sqlalchemy import Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
-from app.schemas import Status
 
 
 class Ticket(Base):
     __tablename__ = "tickets"
-    id = Column(Integer, primary_key=True,index=True)
-    user_name = Column(String, index=True)
-    location = Column(String)
-    title = Column(String)
-    description = Column(String)
-    status= Column(String)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    user_name: Mapped[str] = mapped_column(String, index=True)
+    location: Mapped[str] = mapped_column(String)
+    title: Mapped[str] = mapped_column(String)
+    description: Mapped[str] = mapped_column(String)
+    status: Mapped[str] = mapped_column(String)
