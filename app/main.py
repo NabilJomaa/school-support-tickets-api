@@ -48,10 +48,12 @@ async def welcome(lang: str = Depends(get_lang)):
 
 
 @app.get("/tickets")
-async def get_all_tickets(db: DbSession):
-
-
-    result = await db.execute(select(models.Ticket))
+async def get_all_tickets(db: DbSession,  status: Status | None = None):
+    query = select(models.Ticket)
+    if status:
+        query = query.where(models.Ticket.status == status)
+        
+    result = await db.execute(query)
     return result.scalars().all()
 
 
@@ -65,7 +67,7 @@ async def get_ticket_by_id(ticket_id: int, db: DbSession, lang: str = Depends(ge
     return ticket
 
 
-@app.post("/tickets")
+@app.post("/tickets", status_code=201)
 async def create_ticket(
     ticket_data: TicketCreate, db: DbSession, lang: str = Depends(get_lang)
 ):
@@ -86,7 +88,7 @@ async def create_ticket(
     return {"message": TRANSLATIONS[lang]["success_create"], "data": new_ticket}
 
 
-@app.put("/tickets/{ticket_id}")
+@app.patch("/tickets/{ticket_id}")
 async def update_ticket(
     ticket_id: int,
     ticket_status: TicketUpdateStatus,
